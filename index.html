@@ -3,56 +3,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Realistic 2D Racer - Smooth Movement</title>
+    <title>Responsive 2D Racer</title>
     
     <style>
-        /* --- CSS STYLES (Focus on updated #car and general styling) --- */
+        /* --- CSS STYLES --- */
         :root {
-            --game-width: 300px;
+            /* Define a consistent max width */
+            --game-width-max: 300px;
         }
 
         body {
             display: flex;
             flex-direction: column; 
-            justify-content: center;
+            justify-content: flex-start; /* Start content from the top */
             align-items: center;
             min-height: 100vh;
             margin: 0;
             background-color: #333;
             font-family: sans-serif;
-            overflow: hidden; 
-            padding-top: 20px;
+            overflow-y: auto; /* Allow scrolling if content is too tall */
+            overflow-x: hidden;
+            padding: 10px 0 20px 0; /* General padding */
+        }
+
+        #info {
+            /* Info box is now static relative to body flow */
+            position: relative;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 5px 15px;
+            border-radius: 5px;
+            min-width: 250px;
+            text-align: center;
+            z-index: 20;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
         }
 
         #game-container {
-            width: var(--game-width);
-            height: 80vh;
-            max-height: 600px; 
+            /* **KEY CHANGE:** Maximize width based on viewport, but limit it */
+            width: 90vw; 
+            max-width: var(--game-width-max);
+            
+            /* **KEY CHANGE:** Use a percentage of viewport height, but limit it */
+            height: 65vh; 
+            max-height: 500px; 
+            
             position: relative;
             background-color: #666; 
-            /* Enhanced Road Lines */
             border-left: 10px solid #222;
             border-right: 10px solid #222;
             box-sizing: border-box;
             margin-bottom: 20px;
-            /* Simple 2D perspective via gradient */
             background-image: linear-gradient(to top, #777 0%, #666 80%, #555 100%);
         }
 
-        /* *************************************
-         * THE NEW REALISTIC CAR CSS *
-         *************************************
-        */
         #car {
             position: absolute;
             bottom: 20px;
-            left: calc(var(--game-width) / 2 - 25px); 
+            /* Recalculate left position based on responsive width */
+            left: calc(50% - 25px); 
             width: 50px;
             height: 80px;
-            background: linear-gradient(to right, #0056b3, #007bff, #0056b3); /* Blue Metallic Gradient */
-            border-radius: 8px 8px 4px 4px; /* Rounded corners */
+            background: linear-gradient(to right, #0056b3, #007bff, #0056b3);
+            border-radius: 8px 8px 4px 4px; 
             border: 2px solid #003c80;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4); /* Shadow for lift */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
             z-index: 10;
             display: flex;
             flex-direction: column;
@@ -62,19 +77,17 @@
             box-sizing: border-box;
         }
 
-        /* Windshield (top section) */
         #car::before {
             content: "";
             width: 80%;
             height: 25%;
-            background: linear-gradient(to bottom, #bbd0ff, #88aadd); /* Light blue/grey glass */
+            background: linear-gradient(to bottom, #bbd0ff, #88aadd);
             border-radius: 3px;
             border: 1px solid #333;
             box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
             margin-top: 3px;
         }
 
-        /* Rear Light/Bumper (bottom section) */
         #car::after {
             content: "";
             width: 90%;
@@ -82,13 +95,9 @@
             background: linear-gradient(to top, #444, #555);
             border-radius: 0 0 2px 2px;
             box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.5), 
-                        inset 0 0 0 1px #880000; /* Subtle red tail light effect */
+                        inset 0 0 0 1px #880000;
             margin-bottom: 3px;
         }
-        /* *************************************
-         * END NEW REALISTIC CAR CSS *
-         *************************************
-        */
 
         .obstacle {
             position: absolute;
@@ -97,7 +106,7 @@
             background-color: black;
             border-radius: 5px;
             border: 2px solid #555;
-            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.5); /* Shadow for depth */
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.5);
         }
 
         .coin {
@@ -106,33 +115,21 @@
             height: 20px;
             background-color: gold;
             border-radius: 50%;
-            box-shadow: 0 0 10px #ffd700, inset 0 0 5px #fff; /* Glowing effect */
-        }
-
-        #info {
-            position: absolute;
-            top: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(255, 255, 255, 0.9);
-            padding: 5px 15px;
-            border-radius: 5px;
-            min-width: 150px;
-            text-align: center;
-            z-index: 20;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 0 10px #ffd700, inset 0 0 5px #fff;
         }
 
         #controls {
             display: flex;
-            gap: 50px;
-            width: var(--game-width);
+            gap: 30px; /* Reduced gap */
+            width: 90vw;
+            max-width: var(--game-width-max);
             justify-content: space-around;
         }
 
         .control-button {
-            padding: 15px 30px;
-            font-size: 24px;
+            flex-grow: 1; /* Allow buttons to grow and fill space */
+            padding: 15px 10px;
+            font-size: 20px; /* Reduced font size for better fit */
             font-weight: bold;
             background-color: #4CAF50;
             color: white;
@@ -141,6 +138,7 @@
             cursor: pointer;
             box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.4);
             user-select: none;
+            min-width: 100px;
         }
 
         .control-button:active {
@@ -167,6 +165,14 @@
         .hidden {
             display: none !important;
         }
+
+        /* --- Landscape/Small Screen Adjustment --- */
+        @media (orientation: landscape) and (max-height: 500px) {
+            #game-container {
+                /* When in landscape and height is very limited, use a fixed height */
+                height: 300px; 
+            }
+        }
     </style>
 </head>
 <body>
@@ -192,7 +198,7 @@
     </div>
 
     <script>
-        /* --- JAVASCRIPT LOGIC (Unchanged from previous smooth movement version) --- */
+        /* --- JAVASCRIPT LOGIC (Unchanged) --- */
         const car = document.getElementById('car');
         const gameContainer = document.getElementById('game-container');
         const scoreDisplay = document.getElementById('score-display');
@@ -207,12 +213,20 @@
         let baseSpeed = 5; 
         let carX = 125;   
         const carWidth = 50;
-        const containerWidth = gameContainer.offsetWidth; 
+        
+        // **IMPORTANT:** Get container width dynamically for responsiveness
+        let containerWidth = gameContainer.offsetWidth; 
+        
         let isGameOver = false;
         let speedIncreaseThreshold = 50; 
-        
         const CAR_MOVE_SPEED = 5; 
         let carDirection = 0; 
+
+        // Function to update container width if screen size changes
+        function updateContainerWidth() {
+            containerWidth = gameContainer.offsetWidth;
+        }
+        window.addEventListener('resize', updateContainerWidth);
 
         // --- 1. Car Movement Logic ---
         function updateCarPosition() {
@@ -274,6 +288,8 @@
 
         let generationInterval = setInterval(() => {
             if (isGameOver) return;
+            // Re-check width before generating in case of resize
+            updateContainerWidth(); 
             if (Math.random() < 0.7) { 
                 createObject('obstacle');
             } else { 
@@ -342,11 +358,13 @@
             clearInterval(generationInterval); 
         }
 
-        // Initialize car position
+        // Initialize car position and width
         car.style.left = `${carX}px`;
+        updateContainerWidth();
 
         // Start the game
         gameLoop();
     </script>
 </body>
 </html>
+
